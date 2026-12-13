@@ -1,10 +1,10 @@
 import React, { useContext, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import logo from '../../../assets/images/logo.png'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import axios from 'axios'
-import  { AuthContext } from '../../../context/AuthContext'
+import  { AuthContext } from '../../../context/AuthContextObject'
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   
@@ -16,12 +16,11 @@ export default function Login() {
       let response= await axios.post('https://upskilling-egypt.com:3006/api/v1/Users/Login',data)
       localStorage.setItem('token',response.data.token)
       saveLogingData()
-      console.log(response.data.token);
       toast.success('success log in')
       navigate('/dashboard')
       
     } catch (error) {
-      toast.error(error.response.data.message,{
+      toast.error(error.response?.data?.message || 'Something went wrong',{
         position:'top-center',
         autoClose:4000,
         theme:'colored'
@@ -33,8 +32,8 @@ export default function Login() {
    <>
    <div className="auth-container bg-success ">
     <div className="container-fluid bg-overlay">
-      <div className="row vh-100 justify-content-center align-items-center">
-        <div className="col-md-7 col-lg-5 bg-white p-4 rounded-3">
+      <div className="row min-vh-100 py-4 justify-content-center align-items-center">
+        <div className="col-11 col-sm-10 col-md-7 col-lg-5 bg-white p-3 p-md-4 rounded-3">
            <div className="form-container ">
             <div className="logo-container text-center " >
               <img className='w-50' src={logo} alt=''></img>

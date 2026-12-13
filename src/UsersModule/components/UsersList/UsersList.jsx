@@ -26,7 +26,7 @@ export default function UsersList() {
   }
    const deleteUser=async (id)=>{
     try {
-      let response=await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Users/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+      await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Users/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
     getAllUsers()
          toast.success('user deleted Successfully');
     
@@ -46,7 +46,7 @@ export default function UsersList() {
         <span className="text-white fw-bold">Users</span>{' '}
         <span className="textSpan fw-light">List</span>
       </h4>} description={'You can now add your items that any user can order it from the Application and you can edit'} imgUrl={headerUser}></Header>
-      <div className="categories-datails d-flex justify-content-between align-items-center p-4 m-3 " >
+      <div className="categories-datails d-flex flex-wrap gap-3 justify-content-between align-items-center p-3 p-md-4 m-3 " >
         <div className="caption">
           <h3>Users Table Details</h3>
 
@@ -57,7 +57,8 @@ export default function UsersList() {
 
 
 
-      <table className="table">
+      <div className="table-responsive">
+      <table className="table align-middle">
         <thead>
           <tr >
             <th scope="col">#</th>
@@ -112,6 +113,7 @@ export default function UsersList() {
 
         </tbody>
       </table>
+      </div>
     </>
   )
 }

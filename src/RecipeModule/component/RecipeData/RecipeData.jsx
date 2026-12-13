@@ -22,7 +22,7 @@ const appendToFormData=(data)=>{
   formData.append('description',data.description)
   formData.append('tagId',data.tagId)
     formData.append('categoriesIds',data.categoriesIds)
-  formData.append('recipeImage', data.recipeImage[0]);
+  if (data.recipeImage?.[0]) formData.append('recipeImage', data.recipeImage[0]);
   return formData
 }
  const onSubmit = async (data) => {
@@ -31,7 +31,7 @@ const appendToFormData=(data)=>{
   try {
     if (id) {
       
-     let response= await axios.put(
+     await axios.put(
         `https://upskilling-egypt.com:3006/api/v1/Recipe/${id}`,
         recipeData,
         { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
@@ -42,7 +42,7 @@ const appendToFormData=(data)=>{
   }, 800);
     } else {
      
-      let response=await axios.post(
+      await axios.post(
         'https://upskilling-egypt.com:3006/api/v1/Recipe/',
         recipeData,
         { headers: { Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -50,13 +50,15 @@ const appendToFormData=(data)=>{
         
       );
       toast.success('Recipe Added Successfully');
-   
+      setTimeout(() => {
+        navigate('/dashboard/recipes');
+      }, 800);
 
     }
 
   
   } catch (error) {
-    toast.error(error.response?.data?.message);
+    toast.error(error.response?.data?.message || 'Something went wrong');
   }
 };
 
@@ -119,7 +121,7 @@ setValue('categoriesIds', recipe.category?.[0]?.id)
   return (
     <div>
      
-         <div className="recipes-datails d-flex justify-content-between align-items-center p-4 m-3">
+         <div className="recipes-datails d-flex flex-wrap gap-3 justify-content-between align-items-center p-3 p-md-4 m-3">
       <div className="caption" >
          <h3>
   {id ? (
@@ -137,7 +139,7 @@ setValue('categoriesIds', recipe.category?.[0]?.id)
       </div>
       <button className='btn btn-resipe text-white' onClick={()=>navigate('/dashboard/recipes')}>All Recipes</button>
      </div>
-       <form className='w-75 p-5 m-auto' onSubmit={handleSubmit(onSubmit)}>
+       <form className='w-100 p-3 p-md-5 mx-auto' style={{ maxWidth: 900 }} onSubmit={handleSubmit(onSubmit)}>
           
     <input type="text"
 
@@ -198,8 +200,8 @@ setValue('categoriesIds', recipe.category?.[0]?.id)
   <div className=" border border-success  border-dashed rounded p-4 text-center " style={{cursor:"pointer"}}>
     <input type="file" id="upload" hidden {...register('recipeImage',
     {
-      required:'field is required',
-   
+      // في التعديل الصورة اختيارية
+      required: id ? false : 'field is required',
     }
   )} />
     <label htmlFor="upload" className="fw-semibold d-block">
@@ -218,7 +220,7 @@ setValue('categoriesIds', recipe.category?.[0]?.id)
 >
   {id ? 'Update' : 'Save'}
 </button>
-<button type='button' className="btn btn-outline-sucess mx-2"onClick={()=>navigate('/dashboard/recipes')} >Cancel</button>
+<button type='button' className="btn btn-outline-success mx-2"onClick={()=>navigate('/dashboard/recipes')} >Cancel</button>
 </div>
        </form>
     </div>

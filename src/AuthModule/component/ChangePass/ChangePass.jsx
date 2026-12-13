@@ -57,7 +57,7 @@ const {
 
       <Modal.Body>
           
-              <div className=" vh-100 justify-content-center align-items-center">
+              <div>
                 <div className=" bg-white p-2 rounded-3">
                    <div className="form-container">
                     <div className="logo-container text-center">

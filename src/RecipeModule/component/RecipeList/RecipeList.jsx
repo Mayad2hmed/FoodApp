@@ -1,4 +1,5 @@
 import React, { useContext, useEffect } from 'react'
+import LoginRequiredModal from '../../../shared/components/LoginRequiredModal/LoginRequiredModal'
 import headerRecipe from '../../../assets/images/header-recipe.png'
 import Header from '../../../shared/components/Header/Header'
 import axios from 'axios'
@@ -10,11 +11,15 @@ import Modal from 'react-bootstrap/Modal';
 import DeleteConfirmation from '../../../shared/components/DeleteConfirmation/DeleteConfirmation'
 import FillRecipe from '../../../shared/components/FillRecipe/FillRecipe'
 import Dropdown from 'react-bootstrap/Dropdown';
-import { AuthContext } from '../../../context/AuthContext'
+import { AuthContext } from '../../../context/AuthContextObject'
 import { toast } from 'react-toastify'
 export default function RecipeList() {
     const{loginData}=useContext(AuthContext)
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showLoginModal, setShowLoginModal] = useState(false);
+    const [loadError, setLoadError] = useState('');
+    const isAdmin = !!loginData && loginData.userGroup !== 'SystemUser';
+    const isUser = !!loginData && loginData.userGroup === 'SystemUser';
     const [selectedRecipeId, setSelectedRecipeId] = useState(null);
   
   let navigate=useNavigate()
@@ -31,7 +36,7 @@ export default function RecipeList() {
     let addFav=async(id)=>{
      
            try {
-            let response = await axios.post('https://upskilling-egypt.com:3006/api/v1/userRecipe/',{
+            await axios.post('https://upskilling-egypt.com:3006/api/v1/userRecipe/',{
         recipeId: id  
       }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
 
@@ -50,22 +55,25 @@ export default function RecipeList() {
   const [RecipesList, setRecipesList] = useState([])
   const getAllRecipes = async () => {
     try {
-      let response = await axios.get('https://upskilling-egypt.com:3006/api/v1/Recipe/?pageSize=10&pageNumber=1', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
-     console.log(response);
-      setRecipesList(response.data.data);
-      
-      
-      
-
+      const token = localStorage.getItem('token')
+      let response = await axios.get(
+        'https://upskilling-egypt.com:3006/api/v1/Recipe/?pageSize=10&pageNumber=1',
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      )
+      setRecipesList(response.data.data || [])
+      setLoadError('')
     } catch (error) {
       console.log(error);
-
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        setLoadError('Please log in to see the recipes.')
+      } else {
+        setLoadError(error.response?.data?.message || 'Could not load recipes.')
+      }
     }
-
   }
     const deleteRecipe=async (id)=>{
     try {
-      let response=await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Recipe/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+      await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Recipe/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
     getAllRecipes()
     handleClose()
       
@@ -129,7 +137,9 @@ export default function RecipeList() {
     <span className="textSpan fw-light">Items !</span>
   </h4>}
        description={'You can now add your items that any user can order it from the Application and you can edit'} imgUrl={headerRecipe}></Header>
-{loginData?.userGroup !="SystemUser"? <FillRecipe></FillRecipe>:""}
+{!isUser && <FillRecipe></FillRecipe>}
+      <LoginRequiredModal show={showLoginModal} handleClose={() => setShowLoginModal(false)} />
+      {loadError && <div className="alert alert-warning m-3">{loadError}</div>}
          <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title></Modal.Title>
@@ -145,7 +155,8 @@ export default function RecipeList() {
         </Modal.Footer>
       </Modal>
       
-        <table className="table">
+        <div className="table-responsive">
+      <table className="table align-middle">
           <thead>
             <tr>
              
@@ -165,56 +176,54 @@ export default function RecipeList() {
 
             <tr key={recipe.id}>
               
-              <td scope='row' className='w-50'>{recipe.name}</td>
-              <td><img className='w-25' src={`https://upskilling-egypt.com:3006/${recipe.imagePath}`}></img></td>
+              <td scope='row'>{recipe.name}</td>
+              <td>{recipe.imagePath && <img style={{ width: 80, maxWidth: '100%' }} alt={recipe.name} src={`https://upskilling-egypt.com:3006/${recipe.imagePath}`}></img>}</td>
               
               <td>{recipe.price}</td>
               <td>{recipe.description}</td>
               <td>20</td>
-              <td>{recipe.category[0]?.name}</td>
-                    <td>    {loginData?.userGroup =="SystemUser"?
-       
-       
-       <i
-  className="fa-solid fa-heart text-danger"
-  style={{ cursor: "pointer" }}
-  onClick={() => {
-    setSelectedRecipeId(recipe.id);
-    setShowAddModal(true);
-  }}
-></i>
-      
-      :''}</td>
+              <td>{recipe.category?.[0]?.name}</td>
+              <td>
+                {!isAdmin && (
+                  <i
+                    className="fa-solid fa-heart text-danger"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => {
+                      if (!loginData) {
+                        setShowLoginModal(true);
+                        return;
+                      }
+                      setSelectedRecipeId(recipe.id);
+                      setShowAddModal(true);
+                    }}
+                  ></i>
+                )}
+              </td>
                <td>
     
    
     <Dropdown align="end">
-       {loginData?.userGroup !="SystemUser"?
+       {isAdmin &&
     <Dropdown.Toggle variant="light" className='border-0'>
       <i className='fa-solid fa-ellipsis'></i>
-    </Dropdown.Toggle>:""}
+    </Dropdown.Toggle>}
 
     <Dropdown.Menu>
-         {loginData?.userGroup !="SystemUser"?<Dropdown.Item>
-          <i class="fa-solid fa-eye text-success me-2"></i>
+         {isAdmin && <Dropdown.Item>
+          <i className="fa-solid fa-eye text-success me-2"></i>
         
-      Veiw
-      </Dropdown.Item>:''}
-      {loginData?.userGroup !="SystemUser"?
-      <Dropdown.Item 
-      
-       onClick={() =>{console.log('EDIT CLICKED', recipe.id);navigate(`/dashboard/recipes/edit/${recipe.id}`)}}>
+      View
+      </Dropdown.Item>}
+      {isAdmin &&
+      <Dropdown.Item onClick={() => navigate(`/dashboard/recipes/edit/${recipe.id}`)}>
         <i className='fa fa-edit text-success me-2'></i>
         Edit
-        
-      </Dropdown.Item>
-      :''}
-{loginData?.userGroup !="SystemUser"?
+      </Dropdown.Item>}
+{isAdmin &&
       <Dropdown.Item onClick={()=>handleShow(recipe)}>
         <i className='fa fa-trash text-success me-2'></i>
         Delete
-      </Dropdown.Item>
-      :''}
+      </Dropdown.Item>}
     </Dropdown.Menu>
   </Dropdown>
   </td>
@@ -224,9 +233,10 @@ export default function RecipeList() {
 
 
       
-      ) : <NoData />}
+      ) : <tr><td colSpan={8}><NoData /></td></tr>}
           </tbody>
         </table>
+      </div>
     </div>
     
   )

@@ -15,7 +15,7 @@ const NotFound = () => {
            className="w-25"
           />
     </div>
-    <div className="container-fluid  px-5  d-flex  align-items-center justify-content-start bg-light">
+    <div className="container-fluid px-3 px-md-5 d-flex  align-items-center justify-content-start bg-light">
       
       <div
 
@@ -53,7 +53,7 @@ const NotFound = () => {
             alt="404"
             className="notFound"
              style={{
-    maxWidth: "460px",
+    maxWidth: "min(460px, 55vw)",
    
     position: "fixed",
     bottom: "20px",

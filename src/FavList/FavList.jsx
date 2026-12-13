@@ -1,9 +1,9 @@
 import axios from 'axios'
 import React, { useContext, useEffect, useState } from 'react'
-import { redirect, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import NoData from '../shared/components/NoData/NoData'
-import { AuthContext } from '../context/AuthContext'
+import { AuthContext } from '../context/AuthContextObject'
 
 export default function FavList() {
     const [showModal, setShowModal] = useState(false);
@@ -26,7 +26,6 @@ const [selectedFavId, setSelectedFavId] = useState(null);
   }
 );
             setFavList(response.data?.data)
-            console.log(response.data.data);
             
 
 
@@ -40,7 +39,7 @@ const [selectedFavId, setSelectedFavId] = useState(null);
     }
     let removeFav = async (id) => {
         try {
-            let response = await axios.delete(`https://upskilling-egypt.com:3006/api/v1/userRecipe/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+            await axios.delete(`https://upskilling-egypt.com:3006/api/v1/userRecipe/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
            toast.success('FAavorite Recipe Deleted')
             
          getFavs()
@@ -56,13 +55,12 @@ const [selectedFavId, setSelectedFavId] = useState(null);
 
     useEffect(() => {
         if (!loginData) return
-        if (loginData?.userGroup !="SystemUser") {
-           
-          navigate('/login');
-    return;
-  }
+        if (loginData.userGroup !== "SystemUser") {
+          navigate('/dashboard');
+          return;
+        }
   getFavs();
-}, [loginData]);
+}, [loginData, navigate]);
     return (
         <>
         {showModal && (
@@ -112,7 +110,7 @@ const [selectedFavId, setSelectedFavId] = useState(null);
     <div className="container">
       <div className="row g-3">
         {FavList.map((fav) => (
-          <div className="col-md-4" key={fav.id}>
+          <div className="col-12 col-sm-6 col-lg-4" key={fav.id}>
             <div className="card h-100 shadow-sm border-0 rounded-4 ">
 
              

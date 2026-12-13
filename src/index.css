@@ -64,8 +64,9 @@ span.textUpload{
   position: fixed;
   bottom: 0;
   right: -5px;   /* ⬅️ نزوده شوية */
-  width: 820px;   /* ⬅️ نكبر العرض */
+  width: min(820px, 100vw);
   height: 600px;
+  pointer-events: none;
 }
 
 .notfound-svg {
@@ -81,3 +82,20 @@ span.textUpload{
   margin: 80px auto 20px;
 }
 
+
+
+/* ---------- Responsive ---------- */
+img { max-width: 100%; height: auto; }
+body { overflow-x: hidden; }
+.auth-container { min-height: 100vh; }
+.notfound-bg svg { max-width: 100%; height: auto; }
+
+/* الـ Sidebar على الشاشات الصغيرة بيبقى overlay فمش بيحجز مساحة */
+@media (max-width: 991.98px) {
+  .sidebar-container { flex-shrink: 1; width: 0; }
+  .sidebar-container .ps-sidebar-container { min-height: 100%; border-radius: 0 35px 35px 0; }
+}
+@media (max-width: 575.98px) {
+  .table { font-size: .875rem; }
+  h3 { font-size: 1.25rem; }
+}

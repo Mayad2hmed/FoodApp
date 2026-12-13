@@ -1,20 +1,18 @@
-import React from 'react'
+import { useState } from 'react'
+import { Outlet } from 'react-router-dom'
 import SideBar from '../SideBar/SideBar'
 import Navbar from '../Navbar/Navbar'
-import { Outlet } from 'react-router-dom'
-import Header from '../Header/Header'
 
 export default function MasterLayout() {
-  return (
-    <div className='d-flex vh-100'>
-        <div className=''>
-      <SideBar></SideBar>
-      </div>
-      <div className='w-100 overflow-auto'>
-        <Navbar></Navbar>
-        
-        <Outlet></Outlet>
+  // على الشاشات الصغيرة الـ Sidebar بيفتح فوق المحتوى بزرار في الـ Navbar
+  const [toggled, setToggled] = useState(false)
 
+  return (
+    <div className="d-flex vh-100">
+      <SideBar toggled={toggled} setToggled={setToggled} />
+      <div className="flex-grow-1 overflow-auto" style={{ minWidth: 0 }}>
+        <Navbar onMenuClick={() => setToggled(true)} />
+        <Outlet />
       </div>
     </div>
   )

@@ -8,7 +8,7 @@ export default function CategeriesData({show, handleClose}) {
 
    const addCategory=async ()=>{
     try {
-            let response=await axios.post('https://upskilling-egypt.com:3006/api/v1/Category/',
+            await axios.post('https://upskilling-egypt.com:3006/api/v1/Category/',
             {name: categoryName},
               {headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
       

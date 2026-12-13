@@ -1,5 +1,5 @@
 
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import AuthLayout from './shared/components/AuthLayout/AuthLayout'
 import NotFound from './shared/components/NotFoud/NotFound'
 import Login from './AuthModule/component/Login/Login'
@@ -28,7 +28,7 @@ function App() {
     element: <AuthLayout></AuthLayout>,
     errorElement: <NotFound></NotFound>,
     children: [
-      { index: true, element: <Login></Login> },
+      { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: 'login', element: <Login></Login> },
       { path: 'register', element: <Register></Register> },
       { path: 'forget-pass', element: <ForgetPass></ForgetPass> },
@@ -41,21 +41,21 @@ function App() {
 
   },
   {
+    // Home و Recipes مفتوحين للزوار، وباقي الصفحات محمية
     path: 'dashboard',
-    element: <ProtectedRoute><MasterLayout/></ProtectedRoute>,
+    element: <MasterLayout />,
     errorElement: <NotFound></NotFound>,
     children: [
       { index: true, element: <Dashboard></Dashboard> },
       { path: 'recipes', element: <RecipeList></RecipeList> },
-      { path: 'receipe-data', element: <RecipeData></RecipeData> },
-      { path: 'categories', element: <CategeriesList></CategeriesList> },
-      { path: 'categpries-data', element: <CategeriesData></CategeriesData> },
-      { path: 'users', element: <UsersList></UsersList> },
+
+      { path: 'receipe-data', element: <ProtectedRoute><RecipeData></RecipeData></ProtectedRoute> },
+      { path: 'recipes/edit/:id', element: <ProtectedRoute><RecipeData></RecipeData></ProtectedRoute> },
+      { path: 'categories', element: <ProtectedRoute><CategeriesList></CategeriesList></ProtectedRoute> },
+      { path: 'categpries-data', element: <ProtectedRoute><CategeriesData></CategeriesData></ProtectedRoute> },
+      { path: 'users', element: <ProtectedRoute><UsersList></UsersList></ProtectedRoute> },
+      { path: 'favList', element: <ProtectedRoute><FavList></FavList></ProtectedRoute> },
       { path: 'noData', element: <NoData></NoData> },
-      { path:"/dashboard/recipes/edit/:id", element:<RecipeData></RecipeData>} ,
-      { path:"/dashboard/favList", element:<FavList></FavList>} 
-
-
     ]
   }])
 

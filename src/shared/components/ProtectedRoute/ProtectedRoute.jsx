@@ -1,11 +1,10 @@
-import React, { useContext } from 'react'
-import {AuthContext} from '../../../context/AuthContext'
-import { Navigate } from 'react-router-dom';
+import { useContext } from 'react'
+import { Navigate } from 'react-router-dom'
+import { AuthContext } from '../../../context/AuthContextObject'
 
-export default function ProtectedRoute({children}) {
-    let{loginData}=useContext(AuthContext)
-    if(localStorage.getItem('token')||loginData)
-        return children;
-    else 
-        return <Navigate to="/"></Navigate>
+// بيحمي الصفحات اللي لازم تسجيل دخول (إضافة/تعديل الوصفات، الكاتيجوري، اليوزرز...)
+export default function ProtectedRoute({ children }) {
+  const { loginData } = useContext(AuthContext)
+  if (loginData) return children
+  return <Navigate to="/login" replace />
 }

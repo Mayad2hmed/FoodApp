@@ -4,7 +4,6 @@ import Header from '../../../shared/components/Header/Header'
 import axios from 'axios'
 import { useState } from 'react'
 import NoData from '../../../shared/components/NoData/NoData'
-import { useNavigate } from 'react-router-dom'
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import DeleteConfirmation from '../../../shared/components/DeleteConfirmation/DeleteConfirmation'
@@ -25,7 +24,6 @@ export default function CategeriesList() {
     setCatName(cat.name);
     setShow(true)
   }
-  let navigate = useNavigate()
 
   const getAllCategories = async () => {
     try {
@@ -41,7 +39,7 @@ export default function CategeriesList() {
   }
   const deleteCategory = async (id) => {
     try {
-      let response = await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Category/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      await axios.delete(`https://upskilling-egypt.com:3006/api/v1/Category/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
       getAllCategories()
       handleClose()
 
@@ -61,7 +59,7 @@ export default function CategeriesList() {
         <span className="text-white fw-bold">Categories</span>{' '}
         <span className="textSpan fw-light">Items</span>
       </h4>} description={'You can now add your items that any user can order it from the Application and you can edit'} imgUrl={headerRecipe}></Header>
-      <div className="categories-datails d-flex justify-content-between align-items-center p-4 m-3 " >
+      <div className="categories-datails d-flex flex-wrap gap-3 justify-content-between align-items-center p-3 p-md-4 m-3 " >
         <div className="caption">
           <h3>Categories Table Details</h3>
 
@@ -90,7 +88,8 @@ export default function CategeriesList() {
 
         </Modal.Footer>
       </Modal>
-      <table className="table">
+      <div className="table-responsive">
+      <table className="table align-middle">
         <thead  >
           <tr>
             <th scope="col">#</th>
@@ -140,6 +139,7 @@ export default function CategeriesList() {
 
         </tbody>
       </table>
+      </div>
     </>
   )
 }

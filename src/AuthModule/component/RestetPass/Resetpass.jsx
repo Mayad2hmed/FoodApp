@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import axios from 'axios'
 export default function Resetpass() {
-    let{register,formState:{errors},handleSubmit}=useForm()
+    let{register,formState:{errors},handleSubmit,getValues}=useForm()
     let navigate=useNavigate()
   const onSubmit=async(data)=>{
     try {
@@ -15,7 +15,7 @@ export default function Resetpass() {
       navigate('/login')
       
     } catch (error) {
-      toast.error(error.response.data.message,{
+      toast.error(error.response?.data?.message || 'Something went wrong',{
         position:'top-center',
         autoClose:4000,
         theme:'colored'
@@ -27,8 +27,8 @@ export default function Resetpass() {
     <>
       <div className="auth-container bg-success ">
     <div className="container-fluid bg-overlay">
-      <div className="row vh-100 justify-content-center align-items-center">
-        <div className="col-md-7 col-lg-5 bg-white p-4 rounded-3">
+      <div className="row min-vh-100 py-4 justify-content-center align-items-center">
+        <div className="col-11 col-sm-10 col-md-7 col-lg-5 bg-white p-3 p-md-4 rounded-3">
            <div className="form-container">
             <div className="logo-container text-center">
               <img className='w-25' src={logo} alt=''></img>
@@ -86,12 +86,8 @@ export default function Resetpass() {
   <input type="password" {...register('confirmPassword',
      {
       required:'confirmPassword is required',
-        pattern:{
-       validate: (value) =>
-              value === password ,
-      message:'dosent equal password'
-
-    }
+      validate: (value) =>
+        value === getValues('password') || 'Passwords do not match',
     }
   )}
   className="form-control" placeholder="Confirm New Password" aria-label="confirmPassword" aria-describedby="basic-addon1"/>
